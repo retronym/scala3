@@ -96,6 +96,40 @@ object Test:
     class C extends T
     (new C).kk
 
+  def traitChain(k: Int) =
+    trait T1 { def a: Int = k }
+    trait T2 extends T1 { def b: Int = k + 1; override def a: Int = k * 10 + super.a }
+    class C extends T2
+    val c = new C
+    (c.a, c.b)
+
+  // Same-named traits capturing the same variable, inherited by one class
+  def sameNameSameVar(k: Int) =
+    trait T { def a: Int = k }
+    type Outer = T
+    def g =
+      trait T { def b: Int = k + 1 }
+      class C extends Outer with T
+      val c = new C
+      (c.a, c.b)
+    g
+
+  // Same-named traits capturing different variables of the same name
+  def sameNameShadowedVar(k: Int) =
+    trait T { def a: Int = k }
+    type Outer = T
+    def g(k: Int) =
+      trait T { def b: Int = k }
+      class C extends Outer with T
+      val c = new C
+      (c.a, c.b)
+    g(k + 1)
+
+  def sameNameSiblings(k: Int) =
+    def g(k: Int) = { trait T { def a: Int = k }; class C extends T; (new C).a }
+    def h(k: Int) = { trait T { def a: Int = k * 2 }; class C extends T; (new C).a }
+    (g(k), h(k + 1))
+
   def main(args: Array[String]): Unit =
     assert(overrideNoCapture(3) == 100)
     assert(overrideCapturing(3) == 103)
@@ -112,3 +146,7 @@ object Test:
     assert(nestedTraits(3) == 3)
     assert(localObject(3) == 4)
     assert(nestedMethods(3) == 4)
+    assert(traitChain(3) == (33, 4))
+    assert(sameNameSameVar(3) == (3, 4))
+    assert(sameNameShadowedVar(3) == (3, 4))
+    assert(sameNameSiblings(3) == (3, 8))
