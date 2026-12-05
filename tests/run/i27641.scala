@@ -1,4 +1,6 @@
 // Methods of local traits that capture locals must still be overridable.
+trait Ext { def m: Int = 0 }
+
 object Test:
   def overrideNoCapture(k: Int) =
     trait T { def kk: Int = k }
@@ -23,6 +25,13 @@ object Test:
     class D extends T
     val t: T = new C
     t.toString + new D().toString
+
+  def overrideExternalTraitMethod(k: Int) =
+    trait T extends Ext { override def m: Int = k }
+    class C extends T { override def m: Int = 100 }
+    class D extends T
+    val t: T = new C
+    t.m + (new D: Ext).m
 
   def traitOverridesClass(k: Int) =
     class B { def kk: Int = 1 }
@@ -135,6 +144,7 @@ object Test:
     assert(overrideCapturing(3) == 103)
     assert(callThroughThis(3) == 100)
     assert(overrideObjectMethod(3) == "CT3")
+    assert(overrideExternalTraitMethod(3) == 103)
     assert(traitOverridesClass(3) == 3)
     assert(subTraits(2, 3) == (20, 23))
     assert(sameVarTwoTraits(3) == 7)
