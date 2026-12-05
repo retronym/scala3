@@ -33,6 +33,14 @@ object Test:
     val t: T = new C
     t.m + (new D: Ext).m
 
+  // The override's captured variable is not in scope where the method is called.
+  def overrideCapturingOutOfScope(k: Int) =
+    trait T { def m: Int = k }
+    def g(j: Int): T =
+      trait U extends T { override def m: Int = j }
+      new U {}
+    g(5).m
+
   def traitOverridesClass(k: Int) =
     class B { def kk: Int = 1 }
     trait T extends B { override def kk: Int = k }
@@ -145,6 +153,7 @@ object Test:
     assert(callThroughThis(3) == 100)
     assert(overrideObjectMethod(3) == "CT3")
     assert(overrideExternalTraitMethod(3) == 103)
+    assert(overrideCapturingOutOfScope(3) == 5)
     assert(traitOverridesClass(3) == 3)
     assert(subTraits(2, 3) == (20, 23))
     assert(sameVarTwoTraits(3) == 7)
